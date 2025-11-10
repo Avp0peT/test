@@ -448,12 +448,13 @@ def plot_results(
 
     if all_acc_values:
         max_acc = max(all_acc_values)
-        upper = max(1.0, max_acc)
-        ax_time.set_ylim(0.0, min(upper, 1.0))
-    else:
-        ax_time.set_ylim(0.0, 1.0)
+        if max_acc > 0.6:
+            print(
+                f"提示：累计准确率最高达到 {max_acc:.2f}%，已截断至 0.6%。"
+            )
+    ax_time.set_ylim(0.0, 0.6)
 
-    ax_time.set_xlim(0, max_elapsed * 1.05)
+    ax_time.set_xlim(0, max_elapsed)
 
     for total_time, accuracy_percent, color in endpoints:
         ax_time.scatter(
@@ -464,7 +465,7 @@ def plot_results(
             zorder=5,
         )
     if ticker is not None:
-        ax_time.yaxis.set_major_locator(ticker.MultipleLocator(0.2))
+        ax_time.yaxis.set_major_locator(ticker.MultipleLocator(0.1))
         ax_time.yaxis.set_minor_locator(ticker.AutoMinorLocator())
         ax_time.yaxis.set_major_formatter(
             ticker.FuncFormatter(lambda y, _: f"{y:.2f}%")
